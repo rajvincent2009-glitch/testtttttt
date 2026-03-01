@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EERIE - Series Concept</title>
+    <style>
+        /* Base Reset & Variables */
+        :root {
+            --primary: #e50914; /* Cinematic Red */
+            --bg-color: #08080a;
+            --text-main: #f0f0f0;
+            --text-muted: #a0a0a0;
+            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            position: fixed;
+            top: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1050px;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            background: #151517;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+        }
+        .navbar.scrolled {
+            top: 0.5rem;
+            background: rgba(21, 21, 23, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        .nav-brand {
+            display: none; /* Hidden to match the new icon-focused design */
+        }
+        .nav-links {
+            display: flex;
+            gap: 3.5rem;
+            align-items: center;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.75rem;
+            font-weight: 500;
+            transition: color 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.5;
+            transition: stroke 0.3s;
+        }
+        .nav-item:hover {
+            color: var(--primary);
+        }
+
+        .hamburger {
+            display: none;
+            cursor: pointer;
+        }
+
+        /* Hero / Poster Section */
+        .poster-container {
+            position: relative;
+            min-height: 100vh;
+            min-height: 100dvh; /* NEW: Better mobile viewport handling */
+            display: flex;
+            flex-direction: column;
+            /* Placeholder background simulating a dark, eerie cinematic poster */
+            background: 
+                linear-gradient(to right, rgba(8, 8, 10, 0.95) 10%, rgba(8, 8, 10, 0.6) 50%, rgba(8, 8, 10, 0.95) 90%),
+                url('https://images.unsplash.com/photo-1505635552518-3448ff116af3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+            overflow: hidden;
+        }
+
+        /* NEW: Hero Background Video */
+        .video-background-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0; /* Behind the overlay */
+            pointer-events: none; /* Let clicks pass through */
+        }
+        
+        .hero-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100vw;
+            height: 56.25vw; /* 16:9 aspect ratio */
+            min-height: 100vh;
+            min-height: 100dvh; /* NEW: Better mobile viewport handling */
+            min-width: 177.77vh; /* 16:9 aspect ratio */
+            opacity: 0; /* Hidden until idle */
+            transition: opacity 2s ease-in-out; /* Smooth cinematic fade */
+            pointer-events: none;
+        }
+        
+        .hero-video.playing {
+            opacity: 1;
+        }
+
+        /* NEW: Trailer Mute Button */
+        .trailer-mute-btn {
+            position: absolute;
+            bottom: 100px; /* Moved up to avoid overlapping with 'Play Theme' button */
+            right: 40px;
+            z-index: 50;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+        .trailer-mute-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .trailer-mute-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.1);
+        }
+        .trailer-mute-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, var(--bg-color) 0%, transparent 60%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .content-grid {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 4rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 6rem 3rem 2rem;
+            flex-grow: 1;
+            align-items: center;
+        }
+
+        /* Left Panel - Typography & Info */
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .series-tag {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -2px;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .info-block {
+            display: flex;
+            gap: 2.5rem;
+            margin-top: 1rem;
+            align-items: flex-start;
+        }
+
+        /* New Poster Box styles */
+        .poster-box {
+            width: 220px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+            aspect-ratio: 3 / 4; /* Keeps it slightly squarish but perfect for posters */
+            background: #111;
+        }
+
+        .poster-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .mini-poster {
+            display: none; /* Hidden on desktop, shown on mobile if needed */
+        }
+
+        .details-area {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1.2rem;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .quality-badge {
+            border: 1px solid var(--text-muted);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .synopsis {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #d0d0d0;
+            max-width: 650px;
+        }
+
+        .genres {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .genre-pill {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(4px);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Buttons */
+        .actions-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .primary-play-btn {
+            background: var(--text-main);
+            color: black;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .primary-play-btn svg { width: 24px; height: 24px; fill: black; }
+        .primary-play-btn:hover { background: rgba(255, 255, 255, 0.8); transform: scale(1.05); }
+
+        .icon-btn {
+            background: rgba(40, 40, 40, 0.6);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 1rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+        .icon-btn:hover { background: rgba(80, 80, 80, 0.8); }
+        .icon-btn.active { border-color: var(--text-main); }
+        .icon-btn.active svg { fill: white; }
+
+        /* Right Panel - Credits */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+            align-items: flex-end;
+        }
+
+        .credits-corner {
+            background: rgba(20, 20, 25, 0.7);
+            padding: 2rem;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.05);
+            text-align: left;
+            width: 100%;
+            max-width: 350px;
+        }
+
+        .credit-group {
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .credit-group:last-child { margin-bottom: 0; }
+        .credit-group b {
+            display: block;
+            color: white;
+            margin-top: 4px;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+
+        /* Comments Section */
+        .comments-section {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 4rem 3rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .comments-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            font-weight: 700;
+        }
+
+        .comment-form {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .comment-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            color: white;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 60px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .comment-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .rating-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 1rem;
+        }
+        .rating-selector .label {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-right: 5px;
+        }
+        .star-icon {
+            width: 28px;
+            height: 28px;
+            fill: #444; /* Empty star color */
+            cursor: pointer;
+            transition: fill 0.2s, transform 0.1s;
+        }
+        .star-icon:hover {
+            transform: scale(1.1);
+        }
+        .star-icon.active {
+            fill: #f5c518; /* Gold star color */
+        }
+        
+        .comment-rating {
+            display: flex;
+            gap: 2px;
+            margin-left: 5px;
+        }
+        .comment-rating svg {
+            width: 16px;
+            height: 16px;
+            fill: #f5c518;
+        }
+        .comment-rating svg.empty {
+            fill: #444;
+        }
+
+        .post-btn {
+            background: var(--primary);
+            color: white;
+            padding: 0 2rem;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            border: none;
+        }
+
+        .post-btn:hover:not(:disabled) { background: #b80710; }
+        .post-btn:disabled { background: #444; color: #777; cursor: not-allowed; }
+
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        /* Custom Scrollbar for Comments */
+        .comments-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        .comments-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 4px;
+        }
+        .comments-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }
+        .comments-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .comment-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            transition: transform 0.2s ease;
+        }
+        
+        .comment-item:hover { transform: translateX(5px); }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .comment-author-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .comment-author { font-weight: bold; color: white; font-size: 1.05rem; }
+        .comment-text { line-height: 1.6; color: #d5d5d5; }
+
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            transition: opacity 0.3s;
+        }
+        .delete-btn:hover {
+            text-decoration: underline;
+            opacity: 0.8;
+        }
+
+        /* Footer Section */
+        .site-footer {
+            background: #040405;
+            padding: 5rem 3rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            z-index: 2;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1.5fr;
+            gap: 4rem;
+            margin-bottom: 4rem;
+        }
+
+        .footer-brand h2 { margin: 0 0 1rem 0; color: var(--primary); font-size: 2rem; }
+        .footer-text { color: var(--text-muted); line-height: 1.6; font-size: 0.95rem; }
+        
+        .footer-socials { display: flex; gap: 1rem; margin-top: 1.5rem; }
+        .social-icon {
+            width: 40px; height: 40px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white; transition: 0.3s;
+        }
+        .social-icon:hover { background: var(--primary); transform: translateY(-3px); }
+        .social-icon svg { width: 18px; height: 18px; fill: currentColor; }
+
+        .footer-heading { margin: 0 0 1.5rem 0; font-size: 1.2rem; font-weight: 600; }
+        .footer-links ul { list-style: none; }
+        .footer-links li { margin-bottom: 1rem; }
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: 0.3s;
+            display: block;
+        }
+        .footer-links a:hover { color: var(--primary); padding-left: 8px; }
+
+        .footer-login-form {
+            display: flex;
+            margin-top: 1.5rem;
+            width: 100%;
+        }
+        .footer-email-input {
+            flex: 1;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px 0 0 6px;
+            color: white;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .footer-email-input:focus {
+            border-color: var(--primary);
+        }
+        .footer-login-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 24px;
+            border-radius: 0 6px 6px 0;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .footer-login-btn:hover { background: #b80710; }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 2rem;
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Audio Toggle Button */
+        .audio-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 100;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 10px 24px;
+            border-radius: 30px;
+            backdrop-filter: blur(8px);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .audio-toggle:hover {
+            background: rgba(229, 9, 20, 0.8);
+            border-color: rgba(229, 9, 20, 1);
+        }
+
+        /* --- NEW: CINEMATIC MODE FADE OUT --- */
+        .content-grid, .navbar, .overlay, .audio-toggle {
+            transition: opacity 0.8s ease-in-out, transform 0.3s ease, background 0.3s ease !important;
+        }
+
+        /* When idle, fade out everything except the video and the mute button */
+        body.cinematic-mode .content-grid,
+        body.cinematic-mode .navbar,
+        body.cinematic-mode .overlay,
+        body.cinematic-mode .audio-toggle {
+            opacity: 0 !important;
+            pointer-events: none;
+        }
+
+        /* --- NEW: EASTER EGG STYLES --- */
+        body.spooky-mode .poster-container::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 0, 0, 0.4);
+            z-index: 50;
+            pointer-events: none;
+            animation: spookyFlicker 0.15s infinite alternate;
+            mix-blend-mode: multiply;
+        }
+
+        body.spooky-mode #eerieTitle {
+            color: #e50914;
+            text-shadow: 0 0 20px #e50914, 0 0 40px #e50914;
+            animation: textGlitch 0.2s infinite;
+        }
+
+        @keyframes spookyFlicker {
+            0% { opacity: 0.1; }
+            100% { opacity: 0.9; }
+        }
+
+        @keyframes textGlitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-3px, 3px); }
+            40% { transform: translate(-3px, -3px); }
+            60% { transform: translate(3px, 3px); }
+            80% { transform: translate(3px, -3px); }
+            100% { transform: translate(0); }
+        }
+
+        /* --- User Provided Mobile Overrides --- */
+        @media (max-width: 900px) {
+            /* Mobile Navbar */
+            .navbar { 
+                top: 0;
+                left: 0;
+                transform: none;
+                width: 100%;
+                max-width: 100%;
+                border-radius: 0;
+                border: none;
+                justify-content: space-between;
+                padding: 1rem 1.5rem; 
+            }
+            .navbar.scrolled { 
+                top: 0; 
+                padding: 1rem 1.5rem; 
+            }
+            .hamburger { display: block; }
+            .nav-links {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: #151517;
+                flex-direction: column;
+                padding: 1.5rem;
+                gap: 1.5rem;
+                border-bottom: 1px solid rgba(255,255,255,0.05);
+                display: none;
+                align-items: flex-start;
+                box-shadow: 0 10px 20px rgba(0,0,0,0.8);
+            }
+            .nav-links.show { display: flex; }
+            .nav-item {
+                flex-direction: row;
+                font-size: 1rem;
+                gap: 1rem;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+                padding: 6rem 1.5rem 3rem; /* Adjusted for navbar overlap */
+                gap: 2rem;
+            }
+
+            h1 {
+                font-size: clamp(2.8rem, 12vw, 4.5rem); /* Better scaling for small screens */
+            }
+
+            .right-panel {
+                align-items: center;
+                gap: 2rem;
+            }
+            .credits-corner { text-align: center; max-width: 100%; }
+
+            .trailer-mute-btn {
+                bottom: 80px; /* Above the audio theme button */
+                right: 20px;
+                width: 40px;
+                height: 40px;
+            }
+
+            /* Center audio button on mobile */
+            .audio-toggle { 
+                bottom: 20px; 
+                right: 50%; 
+                transform: translateX(50%); 
+                width: max-content;
+                font-size: 0.8rem;
+                padding: 10px 24px;
+                white-space: nowrap;
+            }
+
+            .info-block {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 1.5rem;
+            }
+            
+            .poster-box {
+                width: 150px; /* Scaled down for mobile */
+                margin: 0 auto;
+            }
+
+            .meta-row {
+                justify-content: center;
+                font-size: 0.85rem;
+                gap: 0.8rem;
+            }
+
+            .genres {
+                justify-content: center;
+            }
+
+            /* Stack action buttons to be full width on mobile for easy tapping */
+            .actions-row {
+                flex-direction: column;
+                width: 100%;
+                gap: 0.8rem;
+            }
+
+            .actions-row button {
+                width: 100%;
+                padding: 14px;
+            }
+
+            /* Mobile Comments */
+            .comments-section { padding: 2rem 1.5rem; }
+            .comment-form { flex-direction: column; }
+            .comment-input { height: 80px; }
+            .post-btn { padding: 15px; width: 100%; }
+            .rating-selector { justify-content: center; flex-wrap: wrap; }
+
+            /* Mobile Footer */
+            .site-footer {
+                padding: 3rem 1.5rem 6rem; /* Extra bottom padding for fixed buttons */
+            }
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 2.5rem;
+            }
+            .footer-brand, .footer-links, .footer-login {
+                align-items: center;
+                display: flex;
+                flex-direction: column;
+            }
+            .footer-links a:hover {
+                padding-left: 0; /* disable shift on mobile center align */
+                color: #e50914;
+            }
+            .footer-login-form {
+                flex-direction: column;
+                gap: 10px;
+                max-width: 300px;
+            }
+            .footer-email-input { border-radius: 6px; width: 100%; }
+            .footer-login-btn { border-radius: 6px; padding: 15px; width: 100%; }
+            .footer-socials {
+                justify-content: center;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-links" id="navLinks">
+            <a href="index.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                Home
+            </a>
+            <a href="M&R.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><path d="M12 2C7.58 2 4 5.58 4 10c0 2.27 1.05 4.3 2.7 5.64V20c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-4.36C18.95 14.3 20 12.27 20 10c0-4.42-3.58-8-8-8zm-2 17H8v-2h2v2zm4 0h-2v-2h2v2z"></path></svg>
+                M&R
+            </a>
+            <a href="teaser.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                Teaser
+            </a>
+            <a href="story.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                Story Board
+            </a>
+            <a href="behindscene.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><polygon points="1 6 8 2 16 6 23 2 23 18 16 22 8 18 1 22"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+                Behind The Scene
+            </a>
+        </div>
+
+        <div class="hamburger" id="hamburgerMenu">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="white"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        </div>
+    </nav>
+
+    <!-- Audio Element -->
+    <audio id="theme-audio" loop>
+        <source src="https://codeskulptor-demos.commondatastorage.googleapis.com/GalaxyInvaders/theme_01.mp3" type="audio/mp3">
+    </audio>
+
+    <!-- NEW: Spooky Easter Egg Audio -->
+    <audio id="spooky-audio">
+        <source src="https://actions.google.com/sounds/v1/horror/whispers_in_the_dark.ogg" type="audio/ogg">
+    </audio>
+
+    <div class="poster-container">
+        
+        <!-- New Netflix-style Background Trailer (YouTube) -->
+        <div class="video-background-wrapper">
+            <div id="heroVideo" class="hero-video"></div>
+        </div>
+
+        <div class="overlay"></div>
+
+        <!-- NEW: Trailer Audio Toggle -->
+        <button id="trailerMuteBtn" class="trailer-mute-btn" aria-label="Toggle Mute">
+            <svg id="icon-muted" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+            <svg id="icon-unmuted" viewBox="0 0 24 24" style="display: none;"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+        </button>
+
+        <div class="content-grid">
+            <!-- Left Side: Main Info -->
+            <div class="left-panel">
+                <div class="series-tag">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#e50914"><path d="M4 6h16v12H4z"/></svg>
+                    TV Series
+                </div>
+
+                <!-- ADDED ID AND POINTER CURSOR FOR EASTER EGG -->
+                <h1 id="eerieTitle" style="cursor: pointer; user-select: none;" title="Are you sure you want to wake them?">EERIE</h1>
+
+                <div class="info-block">
+                    <!-- New Poster Box -->
+                    <div class="poster-box">
+                        <img src="https://images.unsplash.com/photo-1505635552518-3448ff116af3?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Eerie Series Poster">
+                    </div>
+
+                    <!-- Details -->
+                    <div class="details-area">
+                        <div class="meta-row">
+                            <span>2010 - 2017</span>
+                            <span class="quality-badge">TV-14</span>
+                            <span>4 Seasons</span>
+                            <span>Language: English</span>
+                        </div>
+
+                        <p class="synopsis">
+                            Eerie is a Filipino horror film set in a Catholic girls school haunted by disturbing events after the death of a student. Guidance counselor Pat Consolacion investigates the mystery and uncovers the school's dark history of abuse and neglect. With help from the spirit of a former student, she reveals the truth behind the haunting and the consequences of silence and cruelty.
+                        </p>
+
+                        <div class="genres">
+                            <div class="genre-pill">Supernatural</div>
+                            <div class="genre-pill">Horror</div>
+                            <div class="genre-pill">Mystery</div>
+                        </div>
+
+                        <div class="actions-row">
+                            <!-- Play Button (Temporary YouTube Link) -->
+                            <button class="primary-play-btn" onclick="window.open('https://www.youtube.com/watch?v=YE7VzlLtp-4', '_blank')">
+                                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                Play   
+                            </button>
+
+                            <!-- Like Button -->
+                            <button class="icon-btn" id="likeBtn">
+                                <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                                Like <span id="likeCount" style="margin-left: 5px;">0</span>
+                            </button>
+                            
+                            <!-- Watchlist Button -->
+                            <button class="icon-btn" onclick="toggleWatchlist(this)">
+                                <svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+                                <span class="btn-text">Add to Watchlist</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Credits -->
+            <div class="right-panel">
+                <div class="credits-corner">
+                    <div class="credit-group">
+                        Creators:
+                        <b>Silentechoproduction</b>
+                    </div>
+                    <div class="credit-group">
+                        Starring:
+                        <b>Niña Villarojo, Sabrina Lopez, Jymerah Estestes, Elthon Cabastante</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        
+    <!-- COMMENT SECTION -->
+    <div class="comments-section">
+        <h2 class="comments-title">Audience Reviews</h2>
+        
+        <div class="rating-selector" id="ratingSelector">
+            <span class="label">Rate this series:</span>
+            <svg class="star-icon active" data-val="1" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg class="star-icon active" data-val="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg class="star-icon active" data-val="3" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg class="star-icon active" data-val="4" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg class="star-icon active" data-val="5" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+
+        <div class="comment-form">
+            <textarea id="commentInput" class="comment-input" placeholder="Leave a review or theory..."></textarea>
+            <button id="postCommentBtn" class="post-btn">Post</button>
+        </div>
+
+        <div id="commentsList" class="comments-list">
+            <!-- Comments will be populated here via JavaScript -->
+        </div>
+    </div>
+
+    <!-- FOOTER SECTION -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <!-- Brand / Info -->
+            <div class="footer-brand">
+                <h2>EERIE</h2>
+                <p class="footer-text">
+                    Experience the chills and thrills of Silentecho Production's masterpiece. Dive deep into the mystery that haunts the halls.
+                </p>
+                <div class="footer-socials">
+                    <a href="https://www.facebook.com/" target="_blank" class="social-icon">
+                        <svg viewBox="0 0 24 24"><path d="M22.675 0h-21.35C.593 0 0 .593 0 1.325v21.351C0 23.408.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.408 0 22.675 0z"/></svg>
+                    </a>
+                    <a href="https://www.youtube.com/" target="_blank" class="social-icon">
+                        <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                    </a>
+                    <a href="https://www.tiktok.com/" target="_blank" class="social-icon">
+                        <svg viewBox="0 0 24 24"><path d="M19.589 6.686a4.793 4.793 0 0 1-3.77-4.245V2h-3.445v13.672a2.896 2.896 0 0 1-5.201 1.743l-.002-.001.002.001a2.895 2.895 0 0 1 3.183-4.51v-3.5a6.329 6.329 0 0 0-5.394 10.692 6.33 6.33 0 0 0 10.857-4.424V8.687a8.182 8.182 0 0 0 4.773 1.526V6.79a4.831 4.831 0 0 1-1.003-.104z"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="footer-links">
+                <h3 class="footer-heading">Explore</h3>
+                <ul>
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">Cast & Crew</a></li>
+                    <li><a href="#">Behind the Scenes</a></li>
+                    <li><a href="#">Reviews</a></li>
+                </ul>
+            </div>
+
+            <!-- Email Login (Replaced with Google Auth) -->
+            <div class="footer-login">
+                <h3 class="footer-heading">Member Log In</h3>
+                <p class="footer-text" id="loginDesc">Sign in with Google to post reviews and unlock exclusive updates.</p>
+                
+                <div id="loginFormContainer" class="footer-login-form">
+                    <button id="googleLoginBtn" class="footer-login-btn" style="width: 100%; border-radius: 6px; padding: 12px; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                        Sign in with Google
+                    </button>
+                </div>
+
+                <div id="loggedInState" style="display: none; margin-top: 1.5rem;">
+                    <p class="footer-text" style="color: white; font-weight: bold; margin-bottom: 10px;">Logged in as: <span id="loggedInEmail" style="color: var(--primary);"></span></p>
+                    <button id="logoutBtn" class="icon-btn" style="padding: 8px 16px; font-size: 0.9rem;">Log Out</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2024 Silentecho Production. All Rights Reserved.</span>
+            <span>Designed for Eerie Fans</span>
+        </div>
+    </footer>
+
+    <button class="audio-toggle" id="audioBtn" onclick="toggleAudio()">Play Theme</button>
+
+    <!-- STANDARD SCRIPT FOR AUDIO & WATCHLIST -->
+    <script>
+        // Navbar Scroll & Mobile Menu Logic
+        const navbar = document.getElementById('navbar');
+        const hamburgerMenu = document.getElementById('hamburgerMenu');
+        const navLinks = document.getElementById('navLinks');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        hamburgerMenu.addEventListener('click', () => {
+            navLinks.classList.toggle('show');
+        });
+
+        // Audio Logic
+        const audio = document.getElementById('theme-audio');
+        const audioBtn = document.getElementById('audioBtn');
+        const body = document.body;
+        audio.volume = 0.4;
+
+        function toggleAudio() {
+            if (audio.paused) {
+                audio.play();
+                body.classList.add('playing');
+                audioBtn.innerText = "Pause Theme";
+                
+                // Mute the trailer if playing theme music so they don't clash
+                if (typeof ytPlayer !== 'undefined' && ytPlayer && typeof ytPlayer.mute === 'function') {
+                    ytPlayer.mute();
+                    document.getElementById('icon-muted').style.display = 'block';
+                    document.getElementById('icon-unmuted').style.display = 'none';
+                }
+            } else {
+                audio.pause();
+                body.classList.remove('playing');
+                audioBtn.innerText = "Play Theme";
+            }
+        }
+
+        function toggleWatchlist(btn) {
+            btn.classList.toggle('active');
+            const span = btn.querySelector('.btn-text');
+            if (span) {
+                const isAdded = span.innerText.includes('Add');
+                span.innerText = isAdded ? 'In Watchlist' : 'Add to Watchlist';
+            }
+        }
+
+        // --- NEW: Netflix-style Idle Video Trailer Logic (YouTube API) ---
+        const trailerMuteBtn = document.getElementById('trailerMuteBtn');
+        const iconMuted = document.getElementById('icon-muted');
+        const iconUnmuted = document.getElementById('icon-unmuted');
+        let idleTimer;
+        let videoStarted = false;
+        let ytPlayerReady = false;
+        let ytPlayer;
+        let isIdle = false;
+        let hasPlayedOnce = false; // NEW: Track if the first 3-second trigger has happened
+
+        // Load the IFrame Player API code asynchronously
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        // Initialize the YouTube Player
+        window.onYouTubeIframeAPIReady = function() {
+            ytPlayer = new YT.Player('heroVideo', {
+                videoId: 'vpPgBs2MTxI', // NEW Eerie Trailer YouTube ID
+                playerVars: {
+                    'autoplay': 0,
+                    'controls': 0,
+                    'disablekb': 1,
+                    'loop': 1,
+                    'playlist': 'vpPgBs2MTxI', // required to loop correctly
+                    'modestbranding': 1,
+                    'mute': 1, // Start muted to guarantee browser allows autoplay
+                    'playsinline': 1,
+                    'rel': 0,
+                    'showinfo': 0
+                },
+                events: {
+                    'onReady': function(event) {
+                        ytPlayerReady = true;
+                        resetIdleTimer(); // Start timer once player is fully loaded
+                    },
+                    'onStateChange': function(event) {
+                        const iframeElem = document.getElementById('heroVideo');
+                        // Only fade in when video is actually PLAYING (avoids showing red play button)
+                        if (event.data === YT.PlayerState.PLAYING) {
+                            iframeElem.classList.add('playing');
+                            trailerMuteBtn.classList.add('visible');
+                            
+                            // Instantly hide UI at the exact moment video starts, 
+                            // but only if the user is actively idle
+                            if (isIdle && window.scrollY <= 50) {
+                                document.body.classList.add('cinematic-mode');
+                            }
+                            
+                            // Match UI to actual mute state
+                            if (ytPlayer.isMuted()) {
+                                iconMuted.style.display = 'block';
+                                iconUnmuted.style.display = 'none';
+                            } else {
+                                iconMuted.style.display = 'none';
+                                iconUnmuted.style.display = 'block';
+                            }
+                        } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+                            iframeElem.classList.remove('playing');
+                            trailerMuteBtn.classList.remove('visible');
+                            document.body.classList.remove('cinematic-mode');
+                        }
+                    }
+                }
+            });
+        }
+
+        function resetIdleTimer(e) {
+            // Ignore if the activity came from the mute button so it doesn't pause when clicked
+            if (e && e.target && (e.target.id === 'trailerMuteBtn' || e.target.closest('#trailerMuteBtn'))) {
+                return;
+            }
+
+            // 1. Instantly wake up the UI on any movement
+            isIdle = false;
+            document.body.classList.remove('cinematic-mode');
+
+            // --- FIX: Only pause the video if the user SCROLLS down ---
+            // Previously this paused the video on ANY mouse movement, which hid the mute button instantly
+            if (window.scrollY > 50) {
+                if (ytPlayerReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+                    if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+                        ytPlayer.pauseVideo();
+                    }
+                }
+            }
+
+            clearTimeout(idleTimer);
+            
+            // Wait until the YouTube player is actually loaded
+            if (!ytPlayerReady) return; 
+
+            // 2. Only go into cinematic idle mode if the user is at the very top of the page
+            if (window.scrollY > 50) return;
+
+            // Determine cooldown: 3 seconds for the first time, 20 seconds after that
+            const cooldownDuration = hasPlayedOnce ? 20000 : 3000;
+
+            // 3. Wait specified inactivity before fading out UI and ensuring video plays
+            idleTimer = setTimeout(() => {
+                isIdle = true;
+                hasPlayedOnce = true; // Mark that it has triggered at least once
+
+                if (ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
+                    if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+                        // If already playing, hide the UI smoothly
+                        document.body.classList.add('cinematic-mode');
+                    } else if (typeof ytPlayer.playVideo === 'function') {
+                        // Request video play. 'onStateChange' will hide the UI *exactly* when it starts rendering
+                        videoStarted = true;
+                        ytPlayer.playVideo(); 
+                    }
+                }
+            }, cooldownDuration);
+        }
+
+        // Handle Mute Button Click
+        trailerMuteBtn.addEventListener('click', (e) => {
+            e.stopPropagation(); // Prevent document click from firing and pausing the video
+            if (ytPlayer.isMuted()) {
+                ytPlayer.unMute();
+                iconMuted.style.display = 'none';
+                iconUnmuted.style.display = 'block';
+                // Pause theme music if unmuting trailer
+                if (!audio.paused) {
+                    audio.pause();
+                    document.body.classList.remove('playing');
+                    document.getElementById('audioBtn').innerText = "Play Theme";
+                }
+            } else {
+                ytPlayer.mute();
+                iconMuted.style.display = 'block';
+                iconUnmuted.style.display = 'none';
+            }
+        });
+
+        // Listen for user activity to wake up the UI or delay the video start
+        window.addEventListener('mousemove', resetIdleTimer);
+        window.addEventListener('keydown', resetIdleTimer);
+        window.addEventListener('touchstart', resetIdleTimer);
+        window.addEventListener('click', resetIdleTimer);
+        window.addEventListener('scroll', resetIdleTimer); // Scroll now uses the same unified logic
+
+        // --- NEW: EASTER EGG LOGIC ---
+        const eerieTitle = document.getElementById('eerieTitle');
+        const spookyAudio = document.getElementById('spooky-audio');
+        let titleClicks = 0;
+        let titleClickTimer;
+
+        eerieTitle.addEventListener('click', () => {
+            titleClicks++;
+            
+            // Clear the reset timer on every click
+            clearTimeout(titleClickTimer);
+            
+            if (titleClicks === 3) {
+                // Trigger the Easter Egg!
+                document.body.classList.add('spooky-mode');
+                spookyAudio.volume = 0.8;
+                spookyAudio.currentTime = 0; // Restart sound if played multiple times
+                spookyAudio.play();
+                
+                // End the nightmare after 4.5 seconds
+                setTimeout(() => {
+                    document.body.classList.remove('spooky-mode');
+                    titleClicks = 0;
+                }, 4500);
+            } else {
+                // If they don't click 3 times within 1.5 seconds, reset the count
+                titleClickTimer = setTimeout(() => {
+                    titleClicks = 0;
+                }, 1500);
+            }
+        });
+
+    </script>
+
+    <!-- FIREBASE FIRESTORE & AUTH MODULE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        document.addEventListener('DOMContentLoaded', () => {
+            let app, auth, db, appId;
+            let currentUser = null;
+            let likesCount = 0;
+            let isLiked = false;
+            let comments = [];
+            
+            // --- DOM ELEMENTS ---
+            const googleLoginBtn = document.getElementById('googleLoginBtn');
+            const loginFormContainer = document.getElementById('loginFormContainer');
+            const loggedInState = document.getElementById('loggedInState');
+            const loggedInEmailSpan = document.getElementById('loggedInEmail');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const loginDesc = document.getElementById('loginDesc');
+            
+            const commentInput = document.getElementById("commentInput");
+            const postBtn = document.getElementById("postCommentBtn");
+            const commentsList = document.getElementById("commentsList");
+            const likeBtn = document.getElementById("likeBtn");
+            const likeCountElem = document.getElementById("likeCount");
+            const likeSvg = likeBtn.querySelector('svg');
+            const ratingStars = document.querySelectorAll('.star-icon');
+            
+            let currentSelectedRating = 5;
+
+            // --- FIREBASE INITIALIZATION & AUTH ---
+            const setupFirebase = async () => {
+                try {
+                    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+                    appId = typeof __app_id !== 'undefined' ? __app_id : 'eerie-default-app';
+                    
+                    if (firebaseConfig) {
+                        app = initializeApp(firebaseConfig);
+                        auth = getAuth(app);
+                        db = getFirestore(app);
+
+                        // MANDATORY RULE: Authenticate first
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            await signInWithCustomToken(auth, __initial_auth_token);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+
+                        onAuthStateChanged(auth, (user) => {
+                            currentUser = user;
+                            updateAuthUI();
+                            if (user) {
+                                setupDatabaseListeners();
+                            }
+                        });
+                    } else {
+                        console.warn("Firebase not configured in this environment.");
+                        updateCommentLimitUI(); // Will lock UI if no auth available
+                    }
+                } catch (error) {
+                    console.error("Firebase init failed:", error);
+                }
+            };
+
+            setupFirebase();
+
+            // --- EVENT LISTENERS FOR AUTH ---
+            if (googleLoginBtn) {
+                googleLoginBtn.addEventListener('click', async () => {
+                    if (!auth) {
+                        alert("Google Sign-in is only supported inside the live environment.");
+                        return;
+                    }
+                    try {
+                        const provider = new GoogleAuthProvider();
+                        await signInWithPopup(auth, provider);
+                        document.querySelector('.comments-section').scrollIntoView({ behavior: 'smooth' });
+                    } catch (error) {
+                        console.error("Login failed:", error);
+                    }
+                });
+            }
+
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async () => {
+                    if (auth) {
+                        await signOut(auth);
+                        await signInAnonymously(auth); // Keep connected anonymously to read comments
+                    }
+                });
+            }
+
+            function updateAuthUI() {
+                // Check if user is fully logged in (not anonymous)
+                if (currentUser && !currentUser.isAnonymous) {
+                    loginFormContainer.style.display = 'none';
+                    loginDesc.style.display = 'none';
+                    loggedInState.style.display = 'block';
+                    
+                    // Display Google Name, fallback to email prefix
+                    const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'User');
+                    loggedInEmailSpan.textContent = displayName;
+                } else {
+                    loginFormContainer.style.display = 'block';
+                    loginDesc.style.display = 'block';
+                    loggedInState.style.display = 'none';
+                }
+                updateCommentLimitUI();
+            }
+
+            // --- DATABASE LOGIC ---
+            let unsubLikes = null;
+            let unsubComments = null;
+
+            function setupDatabaseListeners() {
+                if (!db || !currentUser) return;
+
+                // Listen to Likes
+                const likesRef = doc(db, 'artifacts', appId, 'public', 'data', 'likes', 'eerie_likes');
+                unsubLikes = onSnapshot(likesRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        likesCount = docSnap.data().count || 0;
+                    } else {
+                        likesCount = 0;
+                    }
+                    updateLikeUI();
+                }, (error) => console.error("Likes read error:", error));
+
+                // Listen to Comments
+                const commentsRef = collection(db, 'artifacts', appId, 'public', 'data', 'comments');
+                unsubComments = onSnapshot(commentsRef, (snapshot) => {
+                    comments = [];
+                    snapshot.forEach((docSnap) => {
+                        comments.push({ ...docSnap.data(), firebaseKey: docSnap.id });
+                    });
+                    renderComments();
+                    updateCommentLimitUI();
+                }, (error) => console.error("Comments read error:", error));
+            }
+
+            // --- UI UPDATE FUNCTIONS ---
+            function updateLikeUI() {
+                likeCountElem.textContent = likesCount;
+                if (isLiked) {
+                    likeBtn.style.color = "#e50914";
+                    likeBtn.style.borderColor = "#e50914";
+                    likeSvg.style.fill = "#e50914";
+                    likeSvg.style.stroke = "#e50914";
+                } else {
+                    likeBtn.style.color = "#fff";
+                    likeBtn.style.borderColor = "rgba(255,255,255,0.2)";
+                    likeSvg.style.fill = "none";
+                    likeSvg.style.stroke = "currentColor";
+                }
+            }
+
+            likeBtn.addEventListener('click', async () => {
+                if (!db || !currentUser) {
+                    alert("Please sign in to like.");
+                    return;
+                }
+                isLiked = !isLiked;
+                likesCount += isLiked ? 1 : -1;
+                updateLikeUI(); // optimistic update
+                
+                try {
+                    const likesRef = doc(db, 'artifacts', appId, 'public', 'data', 'likes', 'eerie_likes');
+                    await setDoc(likesRef, { count: likesCount }, { merge: true });
+                } catch(e) {
+                    console.error("Error updating likes", e);
+                }
+            });
+
+            // --- RATING STAR LOGIC ---
+            ratingStars.forEach(star => {
+                star.addEventListener('click', (e) => {
+                    if (postBtn.disabled) return;
+                    currentSelectedRating = parseInt(e.currentTarget.getAttribute('data-val'));
+                    updateStarUI(currentSelectedRating);
+                });
+            });
+
+            function updateStarUI(rating) {
+                ratingStars.forEach(star => {
+                    const val = parseInt(star.getAttribute('data-val'));
+                    if (val <= rating) {
+                        star.classList.add('active');
+                    } else {
+                        star.classList.remove('active');
+                    }
+                });
+            }
+
+            function updateCommentLimitUI() {
+                if (!currentUser || currentUser.isAnonymous) {
+                    postBtn.disabled = true;
+                    postBtn.innerText = "Log In to Post";
+                    commentInput.placeholder = "Please sign in with Google below to leave a review.";
+                    commentInput.disabled = true;
+                    ratingStars.forEach(s => s.style.opacity = '0.4');
+                    return;
+                }
+
+                const myCommentsCount = comments.filter(c => c.userId === currentUser.uid).length;
+                if (myCommentsCount >= 3) {
+                    postBtn.disabled = true;
+                    postBtn.innerText = "Limit Reached";
+                    commentInput.placeholder = "You've reached the 3-review limit per user.";
+                    commentInput.disabled = true;
+                    ratingStars.forEach(s => s.style.opacity = '0.4');
+                } else {
+                    postBtn.disabled = false;
+                    postBtn.innerText = "Post";
+                    commentInput.placeholder = "Leave a review or theory...";
+                    commentInput.disabled = false;
+                    ratingStars.forEach(s => s.style.opacity = '1');
+                }
+            }
+
+            function renderComments() {
+                commentsList.innerHTML = "";
+                if (comments.length === 0) {
+                    commentsList.innerHTML = '<div style="color:#777; font-style:italic;">No reviews yet. Be the first!</div>';
+                    return;
+                }
+
+                const sortedComments = [...comments].sort((a, b) => b.timestamp - a.timestamp);
+
+                sortedComments.forEach(comment => {
+                    const date = new Date(comment.timestamp);
+                    const timeString = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+                    let starsHtml = '<div class="comment-rating">';
+                    const rating = comment.rating || 5;
+                    for (let i = 1; i <= 5; i++) {
+                        if (i <= rating) {
+                            starsHtml += `<svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+                        } else {
+                            starsHtml += `<svg class="empty" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+                        }
+                    }
+                    starsHtml += '</div>';
+
+                    // Only allow deleting if it's the current user's comment
+                    const deleteBtnHtml = (currentUser && comment.userId === currentUser.uid)
+                        ? `<button class="delete-btn" data-key="${comment.firebaseKey}">Delete</button>` 
+                        : '';
+
+                    const item = document.createElement("div");
+                    item.className = "comment-item";
+                    item.innerHTML = `
+                        <div class="comment-header">
+                            <div class="comment-author-info">
+                                <span class="comment-author">${escapeHtml(comment.author)}</span>
+                                ${starsHtml}
+                                <span style="margin-left:8px;">${timeString}</span>
+                            </div>
+                            ${deleteBtnHtml}
+                        </div>
+                        <div class="comment-text">${escapeHtml(comment.text)}</div>
+                    `;
+                    commentsList.appendChild(item);
+                });
+            }
+
+            // Delete comment event delegation
+            commentsList.addEventListener('click', async (e) => {
+                if (e.target.classList.contains('delete-btn')) {
+                    const key = e.target.getAttribute('data-key');
+                    if (confirm("Are you sure you want to delete your review?")) {
+                        try {
+                            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'comments', key));
+                        } catch(err) {
+                            console.error("Delete failed:", err);
+                        }
+                    }
+                }
+            });
+
+            // Post comment
+            postBtn.addEventListener('click', async () => {
+                if (!db || !currentUser || currentUser.isAnonymous) {
+                    alert("Please sign in with Google first.");
+                    return;
+                }
+
+                const text = commentInput.value.trim();
+                if (text === "") return;
+
+                postBtn.disabled = true;
+                postBtn.innerText = "Posting...";
+
+                // Use the Google account name!
+                const authorName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Anonymous');
+
+                try {
+                    const commentsRef = collection(db, 'artifacts', appId, 'public', 'data', 'comments');
+                    await addDoc(commentsRef, {
+                        userId: currentUser.uid,
+                        author: authorName,
+                        text: text,
+                        rating: currentSelectedRating,
+                        timestamp: Date.now()
+                    });
+                    
+                    commentInput.value = "";
+                    currentSelectedRating = 5;
+                    updateStarUI(5);
+                } catch(e) {
+                    console.error("Error posting:", e);
+                    alert("Failed to post comment.");
+                } finally {
+                    postBtn.disabled = false;
+                    postBtn.innerText = "Post";
+                }
+            });
+
+            function escapeHtml(text) {
+                if (!text) return text;
+                return text
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+        });
+    </script>
+</body>
+</html>
